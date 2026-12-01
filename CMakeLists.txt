@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.16)
 
-#プロジェクト
+# プロジェクト
 project(TrainingApp 
 	VERSION 0.1
        	LANGUAGES CXX
@@ -12,33 +12,40 @@ endif()
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(${AppName} "AppTraining")
+set(${DBDebug} "DBCheck")
 
 find_package(Qt6 6.5 REQUIRED COMPONENTS Quick Sql)
 qt_standard_project_setup(REQUIRES 6.5)
 
-qt_add_executable(appTraining
+# AppTraining.exe を定義。
+qt_add_executable(${AppName}
 	main.cpp
-	WorkoutDatabase.h WorkoutDatabase.cpp
-	RecordModel.h RecordModel.cpp
+	workout_database.h workout_database.cpp
+	record_model.h record_model.cpp
 )
 
-qt_add_qml_module(appTraining PRIVATE
+# AppTraining.exe に紐づくモジュールを定義。
+qt_add_qml_module(${AppName} PRIVATE
 	Qt6::Quick
 	Qt6::Sql
 )
 
 if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
-	target_compile_options(appTraining PRIVATE -Wall -Wextra)
+	target_compile_options(${AppName} PRIVATE
+            -Wall
+            -Wextra
+    )
 endif()
 
-if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/dbcheck.cpp")
-	qt_add_executable(dbcheck
-		dbcheck.cpp
-		WorkoutDatabase.h WorkoutDatabase.cpp
+if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/db_check.cpp")
+    # db_check.cpp が存在する時、DBCheck.exe を定義。
+	qt_add_executable(${DBDebug}
+		db_check.cpp
+		workout_database.h workout_database.cpp
 	)
-	target_link_libraries(dbcheck PRIVATE Qt6::Sql)
+
+	target_link_libraries(${DBDebug} PRIVATE
+            Qt6::Sql
+    )
 endif()
-
-
-
-
