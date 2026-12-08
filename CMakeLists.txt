@@ -12,23 +12,38 @@ endif()
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
-set(${AppName} "AppTraining")
-set(${DBDebug} "DBCheck")
+set(AppName "AppTraining")
 
-find_package(Qt6 6.5 REQUIRED COMPONENTS Quick Sql)
+find_package(Qt6 6.5 REQUIRED COMPONENTS Quick Sql Svg)
 qt_standard_project_setup(REQUIRES 6.5)
 
 # AppTraining.exe を定義。
 qt_add_executable(${AppName}
 	main.cpp
-	workout_database.h workout_database.cpp
-	record_model.h record_model.cpp
+	workout_database.h
+	workout_database.cpp
+	record_model.h
+	record_model.cpp
 )
 
 # AppTraining.exe に紐づくモジュールを定義。
-qt_add_qml_module(${AppName} PRIVATE
+qt_add_qml_module(${AppName}
+	URI TrainingApp
+	VERSION 1.0
+	QML_FILES
+	./qml/Main.qml		# メイン
+	./qml/MainPage.qml	# HOMEと履歴
+	./qml/Editor.qml	# Editor画面
+	RESOURCES
+	./qml/icons/home.svg
+	./qml/icons/history.svg	
+	./qml/icons/add.svg	
+)
+
+target_link_libraries(${AppName} PRIVATE
 	Qt6::Quick
 	Qt6::Sql
+	Qt6::Svg
 )
 
 if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
@@ -38,14 +53,3 @@ if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
     )
 endif()
 
-if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/db_check.cpp")
-    # db_check.cpp が存在する時、DBCheck.exe を定義。
-	qt_add_executable(${DBDebug}
-		db_check.cpp
-		workout_database.h workout_database.cpp
-	)
-
-	target_link_libraries(${DBDebug} PRIVATE
-            Qt6::Sql
-    )
-endif()
