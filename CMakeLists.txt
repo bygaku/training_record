@@ -14,7 +14,7 @@ set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(AppName "AppTraining")
 
-find_package(Qt6 6.5 REQUIRED COMPONENTS Quick Sql Svg)
+find_package(Qt6 6.5 REQUIRED COMPONENTS Quick Sql Svg QuickControls2)
 qt_standard_project_setup(REQUIRES 6.5)
 
 # AppTraining.exe を定義。
@@ -43,6 +43,7 @@ qt_add_qml_module(${AppName}
 target_link_libraries(${AppName} PRIVATE
 	Qt6::Quick
 	Qt6::Sql
+	Qt6::QuickControls2
 	Qt6::Svg
 )
 
