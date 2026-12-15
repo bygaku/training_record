@@ -1,26 +1,35 @@
 #include <QObject>
 #include <QSqlDatabase>
+#include <QFile>
+#include <QSqlQuery>
+#include <QSqlError>
+#include <QStringList>
 
 class WorkoutDatabase : public QObject
 {
     Q_OBJECT
-    Q_PROPERTY(int streakDays_ READ streakDays NOTIFY dataChanged)
+    Q_PROPERTY(int streakDays READ streakDays NOTIFY dataChanged)
 
 public:
     WorkoutDatabase(QObject *parent = nullptr);
 
     ~WorkoutDatabase();
-    
+
     bool openDatabase() const;
 
-    Q_INVOKABLE void saveDay(const QString& date, const QVariantList& data, const QString& memo = QString());
-    Q_INVOKABLE QVariantMap loadDay(const QString& date) const;
-    Q_INVOKABLE QVariantList loadMonthlyData() const;
+    Q_INVOKABLE QVariantList exercises() const;
+    Q_INVOKABLE QVariantMap  loadDay  (const QString& date) const;
+    Q_INVOKABLE bool         saveDay  (const QString& date, const QVariantMap& day_workout);
+    Q_INVOKABLE QVariantList loadMonthlyData(int year, int month) const;
 
-    Q_INVOKABLE int streakDays() const { return streakDays_; }
+    Q_INVOKABLE int streakDays() const;
+
+signals:
+    void dataChanged();
 
 private:
+    bool executeQuery(const QString& path) const;
+
+    QString connection_name_ = QStringLiteral("training_log.db");
     QSqlDatabase database_;
-    
-    int streakDays_;
-}
+};

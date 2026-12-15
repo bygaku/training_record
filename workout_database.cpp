@@ -1,12 +1,12 @@
 #include "workout_database.h"
 
 WorkoutDatabase::WorkoutDatabase(QObject *parent)
-    : QObject(parent), streakDays_(0) {
+    : QObject(parent) {
     // データベースの初期化
     database_ = QSqlDatabase::addDatabase("QSQLITE");
-    database_.setDatabaseName("training_log.db");
+    database_.setDatabaseName(connection_name_);
     
-    if (!database_.open()) qWarning() << "データベースのオープンに失敗しました:" << database_.lastError().text();
+    if (!database_.isOpen()) qWarning() << "データベースのオープンに失敗しました:" << database_.lastError().text();
 }
 
 WorkoutDatabase::~WorkoutDatabase() {
@@ -14,22 +14,56 @@ WorkoutDatabase::~WorkoutDatabase() {
 }
 
 bool WorkoutDatabase::openDatabase() const {
-    if (!database_.isOpen()) return database_.open();
     return true;
 }
 
-void WorkoutDatabase::saveDay(const QDate& date, const QVariantMap& day_data, const QString& memo) {
+QVariantList WorkoutDatabase::exercises() const {
+    // データベースからエクササイズのリストを取得する処理
+    return QVariantList(); // 仮の空リストを返す
+}
+
+bool WorkoutDatabase::saveDay(const QString& date, const QVariantMap& day_workout) {
     // データベースに指定された日付のデータを保存する処理
+    return true;
 }
 
-const QVariantMap& WorkoutDatabase::loadDay(const QDate& date) const {
+QVariantMap WorkoutDatabase::loadDay(const QString& date) const {
     // データベースから指定された日付のデータを読み込む処理
-    static QVariantMap dummyData; // 仮のデータ
-    return dummyData;
+    static QVariantMap dummy_data; // 仮のデータ
+    return dummy_data;
 }
 
-QVariantList& WorkoutDatabase::loadMonthlyData() const {
+QVariantList WorkoutDatabase::loadMonthlyData(int year, int month) const {
     // データベースから月ごとのデータを読み込む処理
-    static QVariantList dummyList; // 仮のデータ
-    return dummyList;
+    static QVariantList dummy_list; // 仮のデータ
+    return dummy_list;
+}
+
+int WorkoutDatabase::streakDays() const {
+    // データベースから連続日数を計算して返す処理
+    return 0; // 仮の値
+}
+
+bool WorkoutDatabase::executeQuery(const QString& path) const {
+    QFile fo(path);
+    if (!fo.open(QIODevice::ReadOnly)) {
+        qWarning() << "Failed to open file: " + path + " - " + fo.errorString();
+        return false;
+    }
+    
+    QStringList statements = QString::fromUtf8(fo.readAll()).split(';');
+
+    QSqlQuery sqlQuery(database_);
+    
+    for (const QString& statement : statements) {
+        QString sql = statement.trimmed();
+        if (sql.isEmpty()) continue;
+
+        if (!sqlQuery.exec(sql)) {
+            qWarning() << "Failed to execute query: " + sql + " - " + sqlQuery.lastError().text();
+            return false;
+        }
+    }
+
+    return true;
 }
