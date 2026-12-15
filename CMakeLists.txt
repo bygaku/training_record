@@ -1,9 +1,9 @@
 cmake_minimum_required(VERSION 3.16)
 
 # プロジェクト
-project(TrainingApp 
+project(TrainingApp
 	VERSION 0.1
-       	LANGUAGES CXX
+    LANGUAGES CXX
 )
 
 if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
@@ -22,8 +22,8 @@ qt_add_executable(${AppName}
 	main.cpp
 	workout_database.h
 	workout_database.cpp
-	record_model.h
-	record_model.cpp
+	# record_model.h
+	# record_model.cpp
 )
 
 # AppTraining.exe に紐づくモジュールを定義。
@@ -32,12 +32,14 @@ qt_add_qml_module(${AppName}
 	VERSION 1.0
 	QML_FILES
 	./qml/Main.qml		# メイン
-	./qml/MainPage.qml	# HOMEと履歴
-	./qml/Editor.qml	# Editor画面
+	#./qml/MainPage.qml	# HOMEと履歴
+	#./qml/Editor.qml	# Editor画面
 	RESOURCES
+	./database/create_tables.sql
+	./database/insert_exercises.sql
 	./qml/icons/home.svg
-	./qml/icons/history.svg	
-	./qml/icons/add.svg	
+	./qml/icons/history.svg
+	./qml/icons/add.svg
 )
 
 target_link_libraries(${AppName} PRIVATE
@@ -53,4 +55,3 @@ if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
             -Wextra
     )
 endif()
-
